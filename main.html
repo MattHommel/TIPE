@@ -1,0 +1,251 @@
+Voici un prototype complet de site web interactif sous forme d'un seul fichier HTML (intégra le CSS et le JavaScript). Il permet d'évaluer et de visualiser directement l'impact carbone annuel d'un Français selon ses activités.
+Hiérarchie des émissions de carbone
+Pour comprendre la structure du simulateur, les données issues de l'ADEME montrent l'impact relatif des postes de consommation :
+ * Transports (Voiture / Avion) & Alimentation (Viande) : De très loin les leviers les plus importants (plusieurs tonnes/an par personne).
+ * Chauffage / Climatisation : Impact fort à moyen selon l'énergie utilisée (fioul vs électricité) et l'usage.
+ * Services numériques (IA, streaming, ordinateurs) : L'usage quotidien des terminaux représente un impact relativement faible face aux déplacements (souvent < 100 kg/an par personne), même si la fabrication du matériel pèse davantage.
+Code complet (HTML/CSS/JS)
+Tu peux copier-coller ce code dans un fichier nommé index.html et l'ouvrir dans n'importe quel navigateur :
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulateur d'Empreinte Carbone</title>
+  <style>
+    :root {
+      --primary: #2e7d32;
+      --bg: #f4f6f8;
+      --card-bg: #ffffff;
+      --text: #333333;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    h1, h2 {
+      color: var(--primary);
+      margin-top: 0;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+
+    .results {
+      text-align: center;
+    }
+
+    .total-score {
+      font-size: 2.5em;
+      font-weight: bold;
+      color: var(--primary);
+      margin: 10px 0;
+    }
+
+    .bar-container {
+      margin-top: 15px;
+      text-align: left;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9em;
+      margin-bottom: 3px;
+    }
+
+    .bar-outer {
+      background: #e0e0e0;
+      height: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .bar-inner {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .info-box {
+      background: #e8f5e9;
+      border-left: 4px solid var(--primary);
+      padding: 10px;
+      font-size: 0.85em;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <h2>Votre Mode de Vie</h2>
+
+    <div class="form-group">
+      <label for="kmVoiture">Distance en voiture (km/an) :</label>
+      <input type="number" id="kmVoiture" value="12000" min="0" oninput="calculerCarbone()">
+    </div>
+
+    <div class="form-group">
+      <label for="heuresAvion">Heures de vol en avion (heures/an) :</label>
+      <input type="number" id="heuresAvion" value="5" min="0" oninput="calculerCarbone()">
+    </div>
+
+    <div class="form-group">
+      <label for="regime">Régime alimentaire :</label>
+      <select id="regime" onchange="calculerCarbone()">
+        <option value="2300">Carné (viande quotidienne)</option>
+        <option value="1600" selected>Modéré (viande quelques fois/semaine)</option>
+        <option value="1100">Végétarien</option>
+        <option value="800">Végétalien</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="clim">Utilisation climatisation (heures/jour en été) :</label>
+      <input type="number" id="clim" value="4" min="0" max="24" oninput="calculerCarbone()">
+    </div>
+
+    <div class="form-group">
+      <label for="pc">PC / Ordinateur allumé (heures/jour) :</label>
+      <input type="number" id="pc" value="8" min="0" max="24" oninput="calculerCarbone()">
+    </div>
+
+    <div class="form-group">
+      <label for="promptsIA">Requêtes IA / LLM (par jour) :</label>
+      <input type="number" id="promptsIA" value="20" min="0" oninput="calculerCarbone()">
+    </div>
+  </div>
+
+  <div class="card results">
+    <h2>Bilan Carbone Annuel</h2>
+    <div class="total-score" id="totalScore">0 kg</div>
+    <p>soit <strong id="totalTonnes">0</strong> tonnes de CO₂e / an</p>
+
+    <div id="breakdown">
+      </div>
+
+    <div class="info-box">
+      <strong>Objectif Climat :</strong> Pour respecter les accords de Paris, la cible individuelle est d'environ <strong>2 000 kg (2 tonnes)</strong> de CO₂e par an d'ici 2050.
+    </div>
+  </div>
+</div>
+
+<script>
+  function calculerCarbone() {
+    // 1. Calcul des différents postes (en kg CO2e / an)
+    
+    // Transports
+    const kmVoiture = parseFloat(document.getElementById('kmVoiture').value) || 0;
+    const co2Voiture = kmVoiture * 0.193; // ~193g CO2e/km pour une voiture moyenne
+
+    const heuresAvion = parseFloat(document.getElementById('heuresAvion').value) || 0;
+    const co2Avion = heuresAvion * 230; // ~230kg CO2e par heure de vol moyenne
+
+    // Alimentation
+    const co2Alimentation = parseFloat(document.getElementById('regime').value) || 0;
+
+    // Énergie / Équipement maison
+    const heuresClim = parseFloat(document.getElementById('clim').value) || 0;
+    // Clim ~1kWh * 90 jours * 0.060 kg CO2/kWh (mix électrique français)
+    const co2Clim = heuresClim * 1 * 90 * 0.060; 
+
+    // Numérique
+    const heuresPC = parseFloat(document.getElementById('pc').value) || 0;
+    // PC fixe/portable moyen ~0.08 kWh * 365 jours * 0.060 kg CO2/kWh
+    const co2PC = heuresPC * 0.08 * 365 * 0.060;
+
+    const promptsIA = parseFloat(document.getElementById('promptsIA').value) || 0;
+    // Estimation moyenne ~2.5g à 4g CO2e par requête IA exécutée
+    const co2IA = (promptsIA * 0.003) * 365;
+
+    // Services publics / Infrastructures fixes (socle incompressible)
+    const co2ServicesPublics = 1400;
+
+    // Totaux
+    const total = co2Voiture + co2Avion + co2Alimentation + co2Clim + co2PC + co2IA + co2ServicesPublics;
+
+    // 2. Mise à jour de l'affichage
+    document.getElementById('totalScore').innerText = Math.round(total).toLocaleString('fr-FR') + " kg";
+    document.getElementById('totalTonnes').innerText = (total / 1000).toFixed(2);
+
+    // Données pour le détail des barres
+    const details = [
+      { label: "Voiture", val: co2Voiture },
+      { label: "Alimentation", val: co2Alimentation },
+      { label: "Services Publics (socle)", val: co2ServicesPublics },
+      { label: "Avion", val: co2Avion },
+      { label: "Climatisation", val: co2Clim },
+      { label: "Usage PC", val: co2PC },
+      { label: "Requêtes IA", val: co2IA }
+    ];
+
+    const breakdownDiv = document.getElementById('breakdown');
+    breakdownDiv.innerHTML = "";
+
+    details.forEach(item => {
+      const pct = total > 0 ? ((item.val / total) * 100).toFixed(1) : 0;
+      
+      const itemHTML = `
+        <div class="bar-container">
+          <div class="bar-label">
+            <span>${item.label}</span>
+            <span>${Math.round(item.val)} kg (${pct}%)</span>
+          </div>
+          <div class="bar-outer">
+            <div class="bar-inner" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+      breakdownDiv.innerHTML += itemHTML;
+    });
+  }
+
+  // Calcul initial au chargement
+  calculerCarbone();
+</script>
+
+</body>
+</html>
+
