@@ -1,251 +1,498 @@
-Voici un prototype complet de site web interactif sous forme d'un seul fichier HTML (intégra le CSS et le JavaScript). Il permet d'évaluer et de visualiser directement l'impact carbone annuel d'un Français selon ses activités.
-Hiérarchie des émissions de carbone
-Pour comprendre la structure du simulateur, les données issues de l'ADEME montrent l'impact relatif des postes de consommation :
- * Transports (Voiture / Avion) & Alimentation (Viande) : De très loin les leviers les plus importants (plusieurs tonnes/an par personne).
- * Chauffage / Climatisation : Impact fort à moyen selon l'énergie utilisée (fioul vs électricité) et l'usage.
- * Services numériques (IA, streaming, ordinateurs) : L'usage quotidien des terminaux représente un impact relativement faible face aux déplacements (souvent < 100 kg/an par personne), même si la fabrication du matériel pèse davantage.
-Code complet (HTML/CSS/JS)
-Tu peux copier-coller ce code dans un fichier nommé index.html et l'ouvrir dans n'importe quel navigateur :
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simulateur d'Empreinte Carbone</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carnets d'un étudiant — Sciences, Recherche & Critique Sociale</title>
   <style>
     :root {
-      --primary: #2e7d32;
-      --bg: #f4f6f8;
-      --card-bg: #ffffff;
-      --text: #333333;
+      --bg: #f8f6f2;
+      --surface: #ffffff;
+      --text: #1c1b18;
+      --muted: #5c5852;
+      --border: #ddd6cc;
+      /* Couleurs des pôles */
+      --science: #1d4e89;      /* Bleu académique pour Maths / Info */
+      --science-bg: #e8f0f8;
+      --politique: #9b2226;    /* Rouge brique / éditorial pour Politique / Prolétariat */
+      --politique-bg: #f9eaea;
+      --recherche: #2f5233;    /* Vert sombre pour Articles de recherche */
+      --recherche-bg: #ebf3ec;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      margin: 0;
-      padding: 20px;
+      line-height: 1.65;
     }
 
-    .container {
-      max-width: 900px;
+    h1, h2, h3, .serif {
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* En-tête & Navigation */
+    header {
+      background-color: var(--surface);
+      border-bottom: 2px solid var(--text);
+      padding: 1.25rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1100px;
       margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
     }
 
-    @media (max-width: 768px) {
-      .container { grid-template-columns: 1fr; }
+    .brand {
+      font-size: 1.35rem;
+      font-weight: bold;
+      letter-spacing: -0.02em;
     }
 
-    .card {
-      background: var(--card-bg);
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    .brand span {
+      color: var(--politique);
     }
 
-    h1, h2 {
-      color: var(--primary);
-      margin-top: 0;
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      font-size: 0.95rem;
+      font-weight: 500;
     }
 
-    .form-group {
-      margin-bottom: 15px;
+    nav a:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
     }
 
-    label {
-      display: block;
-      margin-bottom: 5px;
+    /* Section Héro */
+    .hero {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem 3rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 1rem;
       font-weight: 600;
     }
 
-    input, select {
-      width: 100%;
-      padding: 8px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      box-sizing: border-box;
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.15;
+      max-width: 820px;
+      margin-bottom: 1.25rem;
     }
 
-    .results {
-      text-align: center;
+    .hero p {
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 680px;
+      margin-bottom: 2rem;
     }
 
-    .total-score {
-      font-size: 2.5em;
-      font-weight: bold;
-      color: var(--primary);
-      margin: 10px 0;
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
     }
 
-    .bar-container {
-      margin-top: 15px;
-      text-align: left;
+    .btn {
+      display: inline-block;
+      padding: 0.7rem 1.35rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: 1.5px solid var(--text);
+      transition: all 0.2s ease;
+      cursor: pointer;
     }
 
-    .bar-label {
+    .btn-primary {
+      background-color: var(--text);
+      color: var(--surface);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--politique);
+      border-color: var(--politique);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--text);
+      color: var(--surface);
+    }
+
+    /* Barre de filtres */
+    .main-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    .section-header {
       display: flex;
       justify-content: space-between;
-      font-size: 0.9em;
-      margin-bottom: 3px;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
     }
 
-    .bar-outer {
-      background: #e0e0e0;
-      height: 12px;
-      border-radius: 6px;
-      overflow: hidden;
+    .section-header h2 {
+      font-size: 1.75rem;
     }
 
-    .bar-inner {
-      height: 100%;
-      background: var(--primary);
-      width: 0%;
-      transition: width 0.3s ease;
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
     }
 
-    .info-box {
-      background: #e8f5e9;
-      border-left: 4px solid var(--primary);
-      padding: 10px;
-      font-size: 0.85em;
-      margin-top: 15px;
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background-color: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+
+    /* Grille d'articles / cours */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.75rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.55rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .badge.science {
+      color: var(--science);
+      background-color: var(--science-bg);
+    }
+
+    .badge.politique {
+      color: var(--politique);
+      background-color: var(--politique-bg);
+    }
+
+    .badge.recherche {
+      color: var(--recherche);
+      background-color: var(--recherche-bg);
+    }
+
+    .card h3 {
+      font-size: 1.25rem;
+      line-height: 1.3;
+      margin-bottom: 0.7rem;
+    }
+
+    .card p {
+      font-size: 0.94rem;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.85rem;
+    }
+
+    .read-more {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .read-more:hover {
+      text-decoration: underline;
+    }
+
+    /* Section À propos */
+    .about-box {
+      margin-top: 4rem;
+      padding: 2.5rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--text);
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .about-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .about-box h2 {
+      margin-bottom: 0.8rem;
+      font-size: 1.5rem;
+    }
+
+    .about-box p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .contact-list {
+      list-style: none;
+      font-size: 0.92rem;
+    }
+
+    .contact-list li {
+      margin-bottom: 0.6rem;
+    }
+
+    /* Pied de page */
+    footer {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none;
     }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <div class="card">
-    <h2>Votre Mode de Vie</h2>
-
-    <div class="form-group">
-      <label for="kmVoiture">Distance en voiture (km/an) :</label>
-      <input type="number" id="kmVoiture" value="12000" min="0" oninput="calculerCarbone()">
+  <!-- EN-TÊTE -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand serif">Prénom Nom <span>/ Carnets</span></a>
+      <nav>
+        <ul>
+          <li><a href="#publications">Publications</a></li>
+          <li><a href="#a-propos">À propos</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
     </div>
+  </header>
 
-    <div class="form-group">
-      <label for="heuresAvion">Heures de vol en avion (heures/an) :</label>
-      <input type="number" id="heuresAvion" value="5" min="0" oninput="calculerCarbone()">
+  <!-- SECTION HÉRO -->
+  <section class="hero">
+    <span class="hero-tag">Étudiant en Mathématiques &amp; Informatique — Rédacteur indépendant</span>
+    <h1>Des équations aux luttes sociales : savoirs techniques, recherche et critique du capitalisme.</h1>
+    <p>
+      Espace personnel regroupant mes cours et notes de mathématiques et d'informatique en accès libre, ainsi que mes articles de recherche et textes journalistiques consacrés au prolétariat, aux mouvements révolutionnaires et aux ravages de la politique capitaliste.
+    </p>
+    <div class="hero-actions">
+      <a href="#publications" class="btn btn-primary" onclick="filterCards('all')">Explorer les publications</a>
+      <a href="#a-propos" class="btn btn-secondary">En savoir plus</a>
     </div>
+  </section>
 
-    <div class="form-group">
-      <label for="regime">Régime alimentaire :</label>
-      <select id="regime" onchange="calculerCarbone()">
-        <option value="2300">Carné (viande quotidienne)</option>
-        <option value="1600" selected>Modéré (viande quelques fois/semaine)</option>
-        <option value="1100">Végétarien</option>
-        <option value="800">Végétalien</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="clim">Utilisation climatisation (heures/jour en été) :</label>
-      <input type="number" id="clim" value="4" min="0" max="24" oninput="calculerCarbone()">
-    </div>
-
-    <div class="form-group">
-      <label for="pc">PC / Ordinateur allumé (heures/jour) :</label>
-      <input type="number" id="pc" value="8" min="0" max="24" oninput="calculerCarbone()">
-    </div>
-
-    <div class="form-group">
-      <label for="promptsIA">Requêtes IA / LLM (par jour) :</label>
-      <input type="number" id="promptsIA" value="20" min="0" oninput="calculerCarbone()">
-    </div>
-  </div>
-
-  <div class="card results">
-    <h2>Bilan Carbone Annuel</h2>
-    <div class="total-score" id="totalScore">0 kg</div>
-    <p>soit <strong id="totalTonnes">0</strong> tonnes de CO₂e / an</p>
-
-    <div id="breakdown">
+  <!-- CONTENU PRINCIPAL -->
+  <main class="main-container" id="publications">
+    <div class="section-header">
+      <h2>Dernières publications</h2>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">Tout</button>
+        <button class="filter-btn" data-filter="science">Maths &amp; Info</button>
+        <button class="filter-btn" data-filter="recherche">Recherche</button>
+        <button class="filter-btn" data-filter="politique">Journalisme politique</button>
       </div>
-
-    <div class="info-box">
-      <strong>Objectif Climat :</strong> Pour respecter les accords de Paris, la cible individuelle est d'environ <strong>2 000 kg (2 tonnes)</strong> de CO₂e par an d'ici 2050.
     </div>
-  </div>
-</div>
 
-<script>
-  function calculerCarbone() {
-    // 1. Calcul des différents postes (en kg CO2e / an)
-    
-    // Transports
-    const kmVoiture = parseFloat(document.getElementById('kmVoiture').value) || 0;
-    const co2Voiture = kmVoiture * 0.193; // ~193g CO2e/km pour une voiture moyenne
+    <div class="grid" id="cards-grid">
 
-    const heuresAvion = parseFloat(document.getElementById('heuresAvion').value) || 0;
-    const co2Avion = heuresAvion * 230; // ~230kg CO2e par heure de vol moyenne
-
-    // Alimentation
-    const co2Alimentation = parseFloat(document.getElementById('regime').value) || 0;
-
-    // Énergie / Équipement maison
-    const heuresClim = parseFloat(document.getElementById('clim').value) || 0;
-    // Clim ~1kWh * 90 jours * 0.060 kg CO2/kWh (mix électrique français)
-    const co2Clim = heuresClim * 1 * 90 * 0.060; 
-
-    // Numérique
-    const heuresPC = parseFloat(document.getElementById('pc').value) || 0;
-    // PC fixe/portable moyen ~0.08 kWh * 365 jours * 0.060 kg CO2/kWh
-    const co2PC = heuresPC * 0.08 * 365 * 0.060;
-
-    const promptsIA = parseFloat(document.getElementById('promptsIA').value) || 0;
-    // Estimation moyenne ~2.5g à 4g CO2e par requête IA exécutée
-    const co2IA = (promptsIA * 0.003) * 365;
-
-    // Services publics / Infrastructures fixes (socle incompressible)
-    const co2ServicesPublics = 1400;
-
-    // Totaux
-    const total = co2Voiture + co2Avion + co2Alimentation + co2Clim + co2PC + co2IA + co2ServicesPublics;
-
-    // 2. Mise à jour de l'affichage
-    document.getElementById('totalScore').innerText = Math.round(total).toLocaleString('fr-FR') + " kg";
-    document.getElementById('totalTonnes').innerText = (total / 1000).toFixed(2);
-
-    // Données pour le détail des barres
-    const details = [
-      { label: "Voiture", val: co2Voiture },
-      { label: "Alimentation", val: co2Alimentation },
-      { label: "Services Publics (socle)", val: co2ServicesPublics },
-      { label: "Avion", val: co2Avion },
-      { label: "Climatisation", val: co2Clim },
-      { label: "Usage PC", val: co2PC },
-      { label: "Requêtes IA", val: co2IA }
-    ];
-
-    const breakdownDiv = document.getElementById('breakdown');
-    breakdownDiv.innerHTML = "";
-
-    details.forEach(item => {
-      const pct = total > 0 ? ((item.val / total) * 100).toFixed(1) : 0;
-      
-      const itemHTML = `
-        <div class="bar-container">
-          <div class="bar-label">
-            <span>${item.label}</span>
-            <span>${Math.round(item.val)} kg (${pct}%)</span>
-          </div>
-          <div class="bar-outer">
-            <div class="bar-inner" style="width: ${pct}%"></div>
-          </div>
+      <!-- Carte 1 : Cours Maths -->
+      <article class="card" data-category="science">
+        <div>
+          <span class="badge science">Cours • Mathématiques</span>
+          <h3>Introduction à l'algèbre linéaire : espaces vectoriels et applications</h3>
+          <p>Polycopié complet et exercices corrigés sur les matrices, le rang, le déterminant et la diagonalisation.</p>
         </div>
-      `;
-      breakdownDiv.innerHTML += itemHTML;
-    });
-  }
+        <div class="card-footer">
+          <span>Décembre 2026</span>
+          <a href="#" class="read-more">Lire le cours →</a>
+        </div>
+      </article>
 
-  // Calcul initial au chargement
-  calculerCarbone();
-</script>
+      <!-- Carte 2 : Journalisme Politique -->
+      <article class="card" data-category="politique">
+        <div>
+          <span class="badge politique">Journalisme • Prolétariat</span>
+          <h3>Précarité étudiante et ubérisation : la nouvelle fabrique du prolétariat</h3>
+          <p>Enquête sur l'exploitation des travailleurs de plateformes et les conditions matérielles de la jeunesse face à la logique capitaliste.</p>
+        </div>
+        <div class="card-footer">
+          <span>Novembre 2026</span>
+          <a href="#" class="read-more">Lire l'article →</a>
+        </div>
+      </article>
+
+      <!-- Carte 3 : Recherche -->
+      <article class="card" data-category="recherche">
+        <div>
+          <span class="badge recherche">Recherche • Économie politique</span>
+          <h3>Automatisation, IA et plus-value : relire la baisse tendancielle du taux de profit</h3>
+          <p>Analyse critique et modélisation mathématique des effets de la mécanisation informatique sur le travail vivant.</p>
+        </div>
+        <div class="card-footer">
+          <span>Octobre 2026</span>
+          <a href="#" class="read-more">Consulter l'étude →</a>
+        </div>
+      </article>
+
+      <!-- Carte 4 : Cours Informatique -->
+      <article class="card" data-category="science">
+        <div>
+          <span class="badge science">Cours • Informatique</span>
+          <h3>Structures de données et complexité algorithmique en C et Python</h3>
+          <p>Arbres binaires, graphes, parcours en profondeur et analyse asymptotique expliqués avec des implémentations claires.</p>
+        </div>
+        <div class="card-footer">
+          <span>Septembre 2026</span>
+          <a href="#" class="read-more">Lire le cours →</a>
+        </div>
+      </article>
+
+      <!-- Carte 5 : Journalisme Politique / Révolution -->
+      <article class="card" data-category="politique">
+        <div>
+          <span class="badge politique">Journalisme • Révolution</span>
+          <h3>Mémoires révolutionnaires et organisation collective face aux crises contemporaines</h3>
+          <p>Retour sur les dynamiques d'auto-organisation ouvrière et les enseignements des grandes ruptures historiques.</p>
+        </div>
+        <div class="card-footer">
+          <span>Août 2026</span>
+          <a href="#" class="read-more">Lire l'article →</a>
+        </div>
+      </article>
+
+      <!-- Carte 6 : Journalisme Politique / Ravages capitalistes -->
+      <article class="card" data-category="politique">
+        <div>
+          <span class="badge politique">Journalisme • Politique</span>
+          <h3>Crise écologique et extractivisme : les ravages d'une croissance infinie</h3>
+          <p>Comment la subordination de la nature et des territoires au profit accélère la destruction des communs.</p>
+        </div>
+        <div class="card-footer">
+          <span>Juillet 2026</span>
+          <a href="#" class="read-more">Lire l'article →</a>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- SECTION À PROPOS -->
+    <section class="about-box" id="a-propos">
+      <div>
+        <h2>À propos de ce site</h2>
+        <p>
+          Je suis étudiant en mathématiques et informatique. Ce site fonctionne comme un laboratoire ouvert : d'un côté, je partage des cours libres pour démocratiser les sciences formelles ; de l'autre, je publie des travaux de recherche et des articles journalistiques pour documenter les réalités du prolétariat et analyser les mécanismes du capitalisme.
+        </p>
+      </div>
+      <div id="contact">
+        <ul class="contact-list">
+          <li><strong>Email :</strong> <a href="mailto:contact@exemple.fr">contact@exemple.fr</a></li>
+          <li><strong>Git / Code :</strong> <a href="#">github.com/ton-profil</a></li>
+          <li><strong>Flux RSS :</strong> <a href="#">S'abonner aux articles</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- PIED DE PAGE -->
+  <footer>
+    <p>&copy; 2026 Prénom Nom — Contenus scientifiques et éditoriaux publiés en accès libre.</p>
+  </footer>
+
+  <!-- SCRIPT DE FILTRAGE -->
+  <script>
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.card');
+
+    function filterCards(category) {
+      buttons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === category);
+      });
+
+      cards.forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    buttons.forEach(button => {
+      button.addEventListener('click', () => {
+        filterCards(button.dataset.filter);
+      });
+    });
+  </script>
 
 </body>
 </html>
-
